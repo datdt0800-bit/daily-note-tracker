@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật Ký Công Việc &amp; Ghi Chú Hằng Ngày</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="mobileMenuBtn" class="icon-btn" aria-label="Mở menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="mobile-title">Ghi Chú &amp; Công Việc</div>
+      <span id="mobileStorageBadge" class="storage-badge">D1</span>
+    </header>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>Daily Note</h1>
+          <p>Quản lý công việc &amp; sự kiện</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-tab="entry">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+          </svg>
+          <span>Nhập thông tin</span>
+        </button>
+
+        <button class="nav-item" data-tab="list">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-linecap="round" />
+          </svg>
+          <span>Danh sách theo dõi</span>
+          <span id="navPendingCount" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18" stroke-linecap="round" />
+            <path d="M7 14l4-4 4 3 5-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Tổng quan tháng</span>
+          <span id="navPriorityCount" class="nav-badge nav-badge-red">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="calendar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+          </svg>
+          <span>Lịch tháng</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="today-card">
+          <div class="today-label">Hôm nay</div>
+          <div id="sidebarTodayDate" class="today-date">--/--/----</div>
+          <div id="sidebarTodaySummary" class="today-summary">Đang tải...</div>
+        </div>
+        <div class="storage-status">
+          <span>Lưu trữ:</span>
+          <span id="storageModeBadge" class="storage-badge">Cloudflare D1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: NHẬP THÔNG TIN -->
+      <section id="tab-entry" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h2>Nhập thông tin công việc &amp; sự kiện</h2>
+            <p>Ghi chú đầu mục công việc, sự kiện, chọn ngày tháng và đánh dấu ưu tiên để theo dõi hằng ngày.</p>
+          </div>
+        </div>
+
+        <div class="entry-layout">
+          <form id="taskEntryForm" class="card form-card">
+            <div class="form-group">
+              <label for="entryTitle">Đầu mục công việc / sự kiện <span class="required">*</span></label>
+              <input
+                type="text"
+                id="entryTitle"
+                name="title"
+                placeholder="Ví dụ: Họp giao ban đầu tuần, Nộp báo cáo tháng..."
+                maxlength="200"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="entryCategory">Phân loại</label>
+                <select id="entryCategory" name="category">
+                  <option value="task">Công việc</option>
+                  <option value="event">Sự kiện</option>
+                  <option value="note">Ghi chú</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="entryDate">Ngày thực hiện <span class="required">*</span></label>
+                <input type="date" id="entryDate" name="task_date" required />
+              </div>
+
+              <div class="form-group">
+                <label for="entryTime">Giờ (tùy chọn)</label>
+                <input type="time" id="entryTime" name="task_time" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="entryDescription">Ghi chú chi tiết</label>
+              <textarea
+                id="entryDescription"
+                name="description"
+                rows="4"
+                maxlength="2000"
+                placeholder="Nhập nội dung chi tiết, địa điểm, hoặc các lưu ý cần nhớ..."
+              ></textarea>
+            </div>
+
+            <div class="form-options">
+              <label class="checkbox-card priority-checkbox">
+                <input type="checkbox" id="entryPriority" name="is_priority" />
+                <span class="checkbox-custom"></span>
+                <div>
+                  <span class="priority-label-title">Đánh dấu Ưu tiên (Hiển thị màu đỏ in đậm)</span>
+                  <span class="checkbox-desc">Các đầu mục quan trọng sẽ được làm nổi bật ở Tổng quan tháng và Lịch.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="entrySubmitBtn">
+                Lưu vào danh sách theo dõi
+              </button>
+              <button type="reset" class="btn btn-ghost" id="entryResetBtn">Làm mới</button>
+            </div>
+          </form>
+
+          <div class="card side-preview-card">
+            <div class="card-header-row">
+              <h3>Công việc vừa thêm gần đây</h3>
+              <button type="button" class="link-btn" data-goto-tab="list">Xem tất cả →</button>
+            </div>
+            <div id="recentTasksList" class="recent-list">
+              <div class="empty-state-sm">Chưa có công việc nào.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DANH SÁCH THEO DÕI -->
+      <section id="tab-list" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Danh sách theo dõi công việc</h2>
+            <p>Kiểm tra tiến độ hằng ngày, đánh dấu hoàn thành, chỉnh sửa hoặc lọc theo ngày.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-goto-tab="entry">+ Thêm đầu mục</button>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="filter-group search-group">
+            <input
+              type="search"
+              id="listSearch"
+              placeholder="Tìm theo tiêu đề hoặc ghi chú..."
+              aria-label="Tìm kiếm công việc"
+            />
+          </div>
+          <div class="filter-group">
+            <input type="date" id="listDateFilter" aria-label="Lọc theo ngày" />
+            <button type="button" id="clearDateFilterBtn" class="btn btn-ghost btn-sm">Tất cả ngày</button>
+          </div>
+          <div class="filter-group">
+            <select id="listStatusFilter" aria-label="Lọc theo trạng thái">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Chưa hoàn thành</option>
+              <option value="completed">Đã hoàn thành</option>
+            </select>
+            <select id="listCategoryFilter" aria-label="Lọc theo loại">
+              <option value="all">Tất cả phân loại</option>
+              <option value="task">Công việc</option>
+              <option value="event">Sự kiện</option>
+              <option value="note">Ghi chú</option>
+            </select>
+            <label class="inline-check">
+              <input type="checkbox" id="listPriorityOnly" />
+              <span class="priority-text">Chỉ ưu tiên</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card list-card">
+          <div id="trackingListContainer" class="task-list">
+            <div class="empty-state">Đang tải danh sách...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TỔNG QUAN THÁNG -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Tổng quan công việc trong tháng</h2>
+            <p>Theo dõi tiến độ cả tháng và các đầu mục <span class="priority-text">ưu tiên màu đỏ in đậm</span>.</p>
+          </div>
+          <div class="month-navigator">
+            <button type="button" class="btn btn-outline btn-sm" id="overviewPrevMonth" title="Tháng trước">
+              ← Tháng trước
+            </button>
+            <input type="month" id="overviewMonthPicker" class="month-input" aria-label="Chọn tháng tổng quan" />
+            <button type="button" class="btn btn-outline btn-sm" id="overviewNextMonth" title="Tháng sau">
+              Tháng sau →
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Tổng đầu mục tháng</div>
+            <div id="statTotal" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Đã hoàn thành</div>
+            <div id="statCompleted" class="stat-value stat-green">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Còn lại</div>
+            <div id="statPending" class="stat-value stat-amber">0</div>
+          </div>
+          <div class="stat-card stat-card-priority">
+            <div class="stat-label">Công việc ưu tiên</div>
+            <div id="statPriority" class="stat-value stat-red">0</div>
+          </div>
+        </div>
+
+        <div class="card progress-card">
+          <div class="progress-header">
+            <span>Tiến độ hoàn thành trong tháng <strong id="overviewMonthLabel"></strong></span>
+            <span id="overviewProgressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="overviewProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <div class="card">
+            <div class="card-header-row">
+              <h3><span class="priority-text">★ Đầu mục Ưu tiên trong tháng</span></h3>
+              <span id="overviewPriorityBadge" class="badge badge-red">0 mục</span>
+            </div>
+            <div id="overviewPriorityList" class="overview-list">
+              <div class="empty-state-sm">Không có công việc ưu tiên trong tháng này.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Tất cả công việc &amp; sự kiện trong tháng</h3>
+              <button type="button" class="link-btn" data-goto-tab="calendar">Xem trên Lịch →</button>
+            </div>
+            <div id="overviewAllList" class="overview-list">
+              <div class="empty-state-sm">Chưa có dữ liệu trong tháng này.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LỊCH THÁNG -->
+      <section id="tab-calendar" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Biểu đồ lịch công việc theo tháng</h2>
+            <p>Chọn tháng tiến tới hoặc lùi, bấm vào từng ngày để xem chi tiết công việc trong tháng.</p>
+          </div>
+          <div class="month-navigator">
+            <button type="button" class="btn btn-outline btn-sm" id="calPrevMonth" title="Tháng trước">
+              ← Lùi
+            </button>
+            <input type="month" id="calMonthPicker" class="month-input" aria-label="Chọn tháng trên lịch" />
+            <button type="button" class="btn btn-outline btn-sm" id="calNextMonth" title="Tháng sau">
+              Tiến →
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="calTodayBtn">Hôm nay</button>
+          </div>
+        </div>
+
+        <div class="calendar-workspace">
+          <div class="card calendar-card">
+            <div class="calendar-title-bar">
+              <h3 id="calendarMonthTitle">Tháng -- / ----</h3>
+              <div class="calendar-legend">
+                <span class="legend-item"><span class="dot dot-red"></span> <span class="priority-text">Ưu tiên</span></span>
+                <span class="legend-item"><span class="dot dot-blue"></span> Bình thường</span>
+                <span class="legend-item"><span class="dot dot-green"></span> Hoàn thành</span>
+              </div>
+            </div>
+
+            <div class="calendar-weekdays">
+              <div>Thứ 2</div>
+              <div>Thứ 3</div>
+              <div>Thứ 4</div>
+              <div>Thứ 5</div>
+              <div>Thứ 6</div>
+              <div>Thứ 7</div>
+              <div>Chủ nhật</div>
+            </div>
+
+            <div id="calendarGrid" class="calendar-grid"></div>
+          </div>
+
+          <aside class="card day-detail-card">
+            <div class="card-header-row">
+              <div>
+                <div class="day-detail-eyebrow">Chi tiết ngày</div>
+                <h3 id="selectedDayTitle">Chọn một ngày trên lịch</h3>
+              </div>
+              <button type="button" id="addOnSelectedDayBtn" class="btn btn-primary btn-sm">+ Thêm</button>
+            </div>
+            <div id="selectedDayList" class="day-detail-list">
+              <div class="empty-state-sm">Bấm vào một ô ngày trên lịch để xem chi tiết công việc.</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-backdrop" id="editModalBackdrop"></div>
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Chỉnh sửa đầu mục</h3>
+        <button type="button" id="closeEditModalBtn" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <form id="editTaskForm">
+        <input type="hidden" id="editTaskId" />
+        <div class="form-group">
+          <label for="editTitle">Tiêu đề <span class="required">*</span></label>
+          <input type="text" id="editTitle" required maxlength="200" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editCategory">Phân loại</label>
+            <select id="editCategory">
+              <option value="task">Công việc</option>
+              <option value="event">Sự kiện</option>
+              <option value="note">Ghi chú</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editDate">Ngày <span class="required">*</span></label>
+            <input type="date" id="editDate" required />
+          </div>
+          <div class="form-group">
+            <label for="editTime">Giờ</label>
+            <input type="time" id="editTime" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editDescription">Ghi chú chi tiết</label>
+          <textarea id="editDescription" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="modal-checks">
+          <label class="inline-check">
+            <input type="checkbox" id="editPriority" />
+            <span class="priority-text">Ưu tiên (Màu đỏ in đậm)</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="editCompleted" />
+            <span>Đã hoàn thành</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelEditBtn" class="btn btn-ghost">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

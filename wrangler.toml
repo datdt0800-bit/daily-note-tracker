@@ -1,0 +1,14 @@
+name = "daily-note-tracker"
+main = "src/worker.js"
+compatibility_date = "2025-02-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Sau khi tạo D1 database trên Cloudflare, hãy thay YOUR_D1_DATABASE_ID bằng database_id thực tế của bạn.
+[[d1_databases]]
+binding = "DB"
+database_name = "daily-notes-db"
+database_id = "3e092508-5877-4775-a06c-6a7de4f3015e"
+migrations_dir = "migrations"
