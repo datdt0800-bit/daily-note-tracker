@@ -3,6 +3,32 @@ const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_REGEX = /^\d{4}-\d{2}$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+let schemaInitialized = false;
+
+async function ensureSchema(db) {
+  if (schemaInitialized) return;
+  await db.batch([
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'task' CHECK (category IN ('task', 'event', 'note')),
+        task_date TEXT NOT NULL,
+        task_time TEXT DEFAULT '',
+        is_priority INTEGER NOT NULL DEFAULT 0 CHECK (is_priority IN (0, 1)),
+        is_completed INTEGER NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+      )
+    `),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_tasks_date ON tasks(task_date)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(is_priority, task_date)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(is_completed, task_date)'),
+  ]);
+  schemaInitialized = true;
+}
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -300,6 +326,8 @@ export default {
       }
 
       try {
+        await ensureSchema(env.DB);
+
         if (pathname === '/api/tasks' && request.method === 'GET') {
           return await handleGetTasks(request, env);
         }
@@ -326,7 +354,10 @@ export default {
         return errorResponse('API endpoint không tồn tại.', 404);
       } catch (err) {
         console.error('Worker API error:', err);
-        return errorResponse('Lỗi máy chủ khi truy vấn dữ liệu D1.', 500);
+        return errorResponse(
+          `Lỗi máy chủ khi truy vấn dữ liệu D1: ${err?.message || 'Không xác định'}`,
+          500
+        );
       }
     }
 
